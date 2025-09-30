@@ -322,5 +322,19 @@
     "email": "ankitsingh123@gmail.com",
     "password": "1234@asdf",
     "role": "customer"
+  },
+  {
+    "id": 25,
+    "name": "Test User",
+    "email": "testuser12345@gmail.com",
+    "password": "123456789@ak",
+    "role": "customer"
+  },
+  {
+    "id": 26,
+    "name": "test user",
+    "email": "testuser123456@gmail.com",
+    "password": "123456789@ak",
+    "role": "customer"
   }
 ]
