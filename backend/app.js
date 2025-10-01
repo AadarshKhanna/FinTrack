@@ -43,7 +43,7 @@ const {
 
 // Initialize the app and configure the port
 const app = express();
-const PORT = 3001; // Port for other services // Default to port 3001 or use one from the environment
+const PORT = process.env.PORT || 3001; // Port for other services // Default to port 3001 or use one from the environment
 connectDB();
 // Middleware setup
 app.use(cors()); // Enable CORS for cross-origin requests
