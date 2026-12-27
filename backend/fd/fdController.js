@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const FD = require('../models/fdModel'); // Import the FD model
 
 // Function to get all FDs
@@ -31,10 +32,11 @@ const addFD = async (req, res) => {
 const updateFD = async (req, res) => {
     try {
         const { id } = req.params;
-        const updatedData = req.body;
+        const { name, tenure, interest, minInvestment, balance } = req.body;
+        const updatedData = Object.fromEntries(Object.entries({ name, tenure, interest, minInvestment, balance }).filter(([, value]) => value !== undefined));
 
         // Find and update the FD
-        const updatedFD = await FD.findByIdAndUpdate(id, updatedData, { new: true });
+        const updatedFD = await FD.findByIdAndUpdate(id, updatedData, { new: true, runValidators: true });
 
         if (!updatedFD) {
             return res.status(404).json({ error: 'FD not found' });

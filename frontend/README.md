@@ -4,6 +4,8 @@ This project was bootstrapped with [Create React App](https://github.com/faceboo
 
 ## API configuration
 
+**Security-review branch:** deployed builds ignore the ordinary API URL and require `REACT_APP_SECURITY_PREVIEW_API_URL`, set only to an isolated backend with synthetic records. See `backend/SECURITY-PREVIEW.md` for the release blockers. The configuration notice is intentional until that backend exists.
+
 Create `.env.local` in the frontend directory for local development:
 
 ```env

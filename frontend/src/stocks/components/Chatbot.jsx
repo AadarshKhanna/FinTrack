@@ -26,7 +26,7 @@ const Chatbot = () => {
         : apiUrl("/api/chatbot");
 
     try {
-      const response = await axios.post(apiEndpoint, { message });
+      const response = await axios.post(apiEndpoint, { message }, { headers: { Authorization: `Bearer ${localStorage.getItem('token') || ''}` } });
       const botReply = response.data.reply;
       setMessages((prev) => [...prev, { sender: "bot", text: botReply }]);
     } catch (error) {

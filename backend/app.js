@@ -1,10 +1,7 @@
 // Import required modules
 const express = require("express");
-const nodemailer = require("nodemailer");
 const cors = require("cors");
-const bodyParser = require("body-parser");
 require("dotenv").config(); // For loading environment variables
-const otpService = require("./services/otpService"); 
 const chatbotRoute = require('./stocks/chatbot/chatbot');
 const indianchatbotRoute = require('./stocks/chatboti/chatboti');
 const loginRoute = require("./services/login");
@@ -24,12 +21,12 @@ const {
     addFD,
     updateFD,
     deleteFD,
-    buyFD,
-    sellFD
 } = require("./fd/fdController");
-const createAdminAccount = require("./scripts/admin");
+const { authenticateToken, requireRoles } = require("./utils/authMiddleware");
+const customer = requireRoles("customer");
+const fdAdmin = requireRoles("admin", "fd_admin");
+const loanAdmin = requireRoles("admin", "loan_admin");
 const { 
-    setEmailInSession,
     getIndianStocks,
     getUSStocks,
     addIndianStock,
@@ -38,30 +35,21 @@ const {
     deleteUSStock,
     modifyIndianStock,
     modifyUSStock,
-    scheduleLivePriceUpdates
   } = require('./stocks/stockController');
 
 // Initialize the app and configure the port
 const app = express();
 const PORT = process.env.PORT || 3001; // Port for other services // Default to port 3001 or use one from the environment
-connectDB();
+
 // Middleware setup
 app.use(cors()); // Enable CORS for cross-origin requests
-app.use(bodyParser.json()); // For parsing JSON request bodies
+app.use(express.json({ limit: "100kb" }));
 
-// Route to set email in session
-app.post('/api/recieve-email', setEmailInSession);
-app.use(express.json({ limit: "25mb" })); // To handle large payloads
-app.use(express.urlencoded({ extended: true, limit: "25mb" }));
+// Validate token without altering an account or trusting a client-supplied email.
+app.post("/api/recieve-email", authenticateToken, customer, (req, res) => res.json({ authenticated: true }));
 
-// Ensure admin account creation before server starts
-(async () => {
-    try {
-        await createAdminAccount(); // Ensure admin account creation
-    } catch (error) {
-        console.error("Error ensuring admin account:", error.message);
-    }
-})();
+
+// Privileged accounts must be provisioned offline with unique passwords.
 
 // Authentication and User Routes
 app.use("/user", signupRoute); // User signup
@@ -71,85 +59,40 @@ app.use("/api", apiRoutes); // Bond system related routes
 app.use('/api/user', usRou);
 // FD Routes
 app.get("/api/fds", getFDs); // Get list of Fixed Deposits (FDs)
-app.post("/api/fds", addFD); // Add new FD
-app.put("/api/fds/:id", updateFD); // Update FD
-app.delete("/api/fds/:id", deleteFD); // Delete FD
+app.post("/api/fds", authenticateToken, fdAdmin, addFD); // Add new FD
+app.put("/api/fds/:id", authenticateToken, fdAdmin, updateFD); // Update FD
+app.delete("/api/fds/:id", authenticateToken, fdAdmin, deleteFD); // Delete FD
 
 // Routes for buying and selling FDs
-app.post("/api/fds/buy", buyFD); // Buy an FD
-app.post("/api/fds/sell", sellFD); // Sell an FD
+app.post("/api/fds/buy", authenticateToken, customer, (req, res) => res.status(503).json({ message: "FD transactions require an owner-linked ledger and are not enabled." })); // Buy an FD
+app.post("/api/fds/sell", authenticateToken, customer, (req, res) => res.status(503).json({ message: "FD transactions require an owner-linked ledger and are not enabled." })); // Sell an FD
 
 // Stock Routes
-app.get('/api/stocks/indian', getIndianStocks);
-app.get('/api/stocks/us', getUSStocks);
-app.post('/api/stocks/indian', addIndianStock);
-app.post('/api/stocks/us', addUSStock);
-app.delete('/api/stocks/indian/:id', deleteIndianStock);
-app.delete('/api/stocks/us/:id', deleteUSStock);
-app.put('/api/stocks/indian/:id', modifyIndianStock);
-app.put('/api/stocks/us/:id', modifyUSStock);
+app.get('/api/stocks/indian', authenticateToken, customer, getIndianStocks);
+app.get('/api/stocks/us', authenticateToken, customer, getUSStocks);
+app.post('/api/stocks/indian', authenticateToken, customer, addIndianStock);
+app.post('/api/stocks/us', authenticateToken, customer, addUSStock);
+app.delete('/api/stocks/indian/:id', authenticateToken, customer, deleteIndianStock);
+app.delete('/api/stocks/us/:id', authenticateToken, customer, deleteUSStock);
+app.put('/api/stocks/indian/:id', authenticateToken, customer, modifyIndianStock);
+app.put('/api/stocks/us/:id', authenticateToken, customer, modifyUSStock);
 
 // Priority Stock Routes
-app.get('/api/stocks/indian/priority', async (req, res) => {
-    try {
-      const stocks = await getStocksByPriority('indian');
-      res.json(stocks);
-    } catch (err) {
-      console.error(err.message);
-      res.status(500).send('Server Error');
-    }
-  });
-  
-  // Chatbot for Stocks
-  app.use('/api', chatbotRoute);
-  app.use('/api', indianchatbotRoute);
-  app.get('/api/stocks/us/priority', async (req, res) => {
-    try {
-      const stocks = await getStocksByPriority('us');
-      res.json(stocks);
-    } catch (err) {
-      console.error(err.message);
-      res.status(500).send('Server Error');
-    }
-  });
-  
+app.get('/api/stocks/indian/priority', authenticateToken, customer, getIndianStocks);
+app.get('/api/stocks/us/priority', authenticateToken, customer, getUSStocks);
+app.use('/api', chatbotRoute);
+app.use('/api', indianchatbotRoute);
+
 // OTP Routes
-app.post("/api/forgot-password", otpService.forgotPassword); // Request OTP
-app.post("/api/verify-otp", otpService.verifyOTP);           // Verify OTP
-app.post("/api/reset-password", otpService.resetPassword);   // Reset password
+const recoveryUnavailable = (req, res) => res.status(503).json({ message: "Password recovery is temporarily unavailable pending secure recovery setup." });
+app.post("/api/forgot-password", recoveryUnavailable);
+app.post("/api/verify-otp", recoveryUnavailable);
+app.post("/api/reset-password", recoveryUnavailable);
 
 // Loan Routes
-app.get("/api/loans/approve", getApprovedLoans); // Get all approved loans
-app.post("/api/loans/approve", approveLoan); // Approve a new loan
-app.post("/api/loans/estimate", estimateLoan); // Estimate loan amount based on portfolio size or bank statement
-
-// Email sending function
-function sendEmail(email) {
-    return new Promise((resolve, reject) => {
-        var transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {
-                user: "bansalankita468@gmail.com",
-                pass: "vpvb mvut ryas utit", // Replace this with environment variable
-            },
-        });
-        const mailConfigs = {
-            from: process.env.EMAIL_USER, // Send from the same email account
-            to: `${email}`, // Multiple email addresses in a string
-            subject: "fd services",
-            text: "Welcome to our Fixed Deposit service, where your investments are secured, grow with attractive interest rates, and are easily managed through flexible tenure options..",
-        };
-        transporter.sendMail(mailConfigs, (error, info) => {
-            if (error) {
-                console.error(error);
-                return reject({ message: "Error sending email" });
-            }
-            console.log("Email sent: " + info.response);
-            return resolve({ message: "Email sent successfully" });
-        });
-    });
-}
-
+app.get("/api/loans/approve", authenticateToken, loanAdmin, getApprovedLoans); // Get all approved loans
+app.post("/api/loans/approve", authenticateToken, loanAdmin, approveLoan); // Approve a new loan
+app.post("/api/loans/estimate", authenticateToken, customer, estimateLoan); // Estimate loan amount based on portfolio size or bank statement
 
 // Root route
 app.get("/", (req, res) => {
@@ -157,19 +100,16 @@ app.get("/", (req, res) => {
 });
 
 // Route to handle email sending
-app.post("/send", (req, res) => {
-    const { email } = req.body;
-    if (!email) {
-        return res.status(400).send("Email is missing");
-    }
-    sendEmail(email)
-        .then((response) => res.send(response))
-        .catch((error) => res.status(500).send(error));
-});
+app.post("/send", authenticateToken, customer, (req, res) => res.status(503).json({ message: "Email delivery is disabled pending verified sender configuration." }));
 
 // Start the server
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+if (require.main === module) {
+    connectDB().then(() => {
+        app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
+    }).catch(() => {
+        console.error("Database connection failed; server not started.");
+        process.exitCode = 1;
+    });
+}
 
 module.exports = app;

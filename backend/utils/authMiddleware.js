@@ -1,42 +1,40 @@
 const jwt = require("jsonwebtoken");
-const { secretKey } = require("../configuration/jwtConfig");
+const { secretKey, verifyOptions } = require("../configuration/jwtConfig");
+const { readAccounts } = require("./privateStore");
+
+const roles = new Set(["customer", "admin", "fd_admin", "loan_admin"]);
 
 function authenticateToken(req, res, next) {
-    // Check if the Authorization header exists
-    const authHeader = req.header("Authorization");
-
-    // If the Authorization header is missing, return an error
-    if (!authHeader) {
-        console.error("No authorization header provided");
-        return res.status(401).json({ message: "Unauthorized: Missing token!" });
-    }
-
-    // Split the header to extract Bearer and token parts
-    const [bearer, token] = authHeader.split(" ");
-
-    // If the token format is incorrect, return an error
-    if (bearer !== "Bearer" || !token) {
-        console.error("Invalid token format");
-        return res.status(401).json({ message: "Unauthorized: Invalid token format" });
-    }
-
-    // Verify the JWT token with the secret key
-    jwt.verify(token, secretKey, (err, user) => {
-        // If the token verification fails, return an error
-        if (err) {
-            console.error("Token verification failed:", err.message || err);
-            return res.status(403).json({ message: "Forbidden: Invalid or expired token" });
+    const match = /^Bearer ([^\s]+)$/.exec(req.header("Authorization") || "");
+    if (!match) return res.status(401).json({ message: "Authentication required" });
+    let claims;
+    try {
+        claims = jwt.verify(match[1], secretKey, verifyOptions);
+        if (!claims || typeof claims.email !== "string" || !claims.email || !Number.isSafeInteger(claims.id) || claims.id < 1 ||
+            !Number.isFinite(claims.exp) || !roles.has(claims.role)) {
+            return res.status(401).json({ message: "Invalid token" });
         }
-
-        // Attach the user data to the request object for access in subsequent middleware/routes
-        req.user = user;
-
-        // Log successful token authentication
-        console.log(`Token authenticated successfully for user: ${user.email}`);
-
-        // Proceed to the next middleware or route handler
-        next();
-    });
+    } catch {
+        return res.status(401).json({ message: "Invalid or expired token" });
+    }
+    try {
+        const accounts = readAccounts();
+        const matches = accounts.filter(account =>
+            account.id === claims.id && account.email === claims.email && account.role === claims.role);
+        const duplicates = accounts.filter(account => typeof account.email === 'string' && account.email.toLowerCase() === claims.email.toLowerCase());
+        const idMatches = accounts.filter(account => account.id === claims.id);
+        if (matches.length !== 1 || duplicates.length !== 1 || idMatches.length !== 1) return res.status(401).json({ message: "Invalid account" });
+        req.user = Object.freeze({ id: claims.id, email: claims.email, role: claims.role });
+    } catch {
+        return res.status(503).json({ message: "Account verification unavailable" });
+    }
+    return next();
 }
 
-module.exports = { authenticateToken };
+const requireRoles = (...allowed) => (req, res, next) => {
+    if (!req.user) return res.status(401).json({ message: "Authentication required" });
+    if (!allowed.includes(req.user.role)) return res.status(403).json({ message: "Forbidden" });
+    return next();
+};
+
+module.exports = { authenticateToken, requireRoles };

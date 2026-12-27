@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const { secretKey } = require("../configuration/jwtConfig");
+const { secretKey, tokenOptions } = require("../configuration/jwtConfig");
 
 /**
  * Generates a JWT token for a given user.
@@ -19,7 +19,7 @@ function generateToken(user) {
     };
 
     try {
-        const token = jwt.sign(payload, secretKey, { expiresIn: "1h" });
+        const token = jwt.sign(payload, secretKey, tokenOptions);
         return token;
     } catch (error) {
         console.error("Error generating JWT token:", error.message);

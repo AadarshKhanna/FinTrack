@@ -1,4 +1,4 @@
-import { apiUrl } from '../api/config';
+import { apiFetch } from '../api/auth';
 import React, { useState, useEffect, useCallback } from "react";
 import Select from "react-select";
 import USStocksDashboard from "./USStocksDashboard";
@@ -53,7 +53,7 @@ function USStocksPage({ setUSStocksTotal }) {
   const fetchStocks = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetch(apiUrl("/api/stocks/us"));
+      const response = await apiFetch("/api/stocks/us");
       const data = await response.json();
 
       const formattedStocks = data.map((stock) => ({
@@ -113,7 +113,7 @@ function USStocksPage({ setUSStocksTotal }) {
 
     setLoading(true);
     try {
-      const response = await fetch(apiUrl("/api/stocks/us"), {
+      const response = await apiFetch("/api/stocks/us", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(stockToAdd),
@@ -154,8 +154,7 @@ function USStocksPage({ setUSStocksTotal }) {
     console.log("Stock to modify:", selectedStock);
     console.log("Payload being sent:", stockToModify);
     try {
-      const response = await fetch(
-        apiUrl(`/api/stocks/us/${stockToModify.id}`),
+      const response = await apiFetch(`/api/stocks/us/${stockToModify.id}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -184,7 +183,7 @@ function USStocksPage({ setUSStocksTotal }) {
     }
     setLoading(true);
     try {
-      const response = await fetch(apiUrl(`/api/stocks/us/${id}`), {
+      const response = await apiFetch(`/api/stocks/us/${id}`, {
         method: "DELETE",
       });
       if (response.ok) {

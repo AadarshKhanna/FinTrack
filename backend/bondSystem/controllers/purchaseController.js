@@ -1,4 +1,5 @@
-const { readFile, saveFile, getBonds } = require("../models/bondModel");
+const { getBonds } = require("../models/bondModel");
+const { readAccounts, writeAccounts } = require("../../utils/privateStore");
 
 
 // Admin - Get all user investments
@@ -10,7 +11,7 @@ const getAllUserInvestments = async (req, res) => {
         }
 
         // Fetch all users
-        const users = await readFile("./data/users.json");
+        const users = readAccounts();
         const bonds = await getBonds(); // Get all bonds to map with purchases
 
         // Collect all users' investments (purchases)
@@ -56,8 +57,8 @@ const purchaseBond = async (req, res) => {
         }
 
         // Fetch user data
-        const users = await readFile("./data/users.json"); // Awaiting asynchronous readFile
-        const userIndex = users.findIndex((u) => u.id === req.user.id);
+        const users = readAccounts(); // Awaiting asynchronous readFile
+        const userIndex = users.findIndex((u) => u.id === req.user.id && u.email === req.user.email);
 
         if (userIndex === -1) {
             return res.status(404).json({ message: "User not found." });
@@ -78,7 +79,7 @@ const purchaseBond = async (req, res) => {
         users[userIndex].purchases.push(purchasedBond);
 
         // Save updated user data
-        await saveFile("./data/users.json", users); // Awaiting asynchronous saveFile
+        writeAccounts(users); // Awaiting asynchronous saveFile
 
         res.status(201).json({ message: "Bond purchased successfully.", purchasedBond });
     } catch (error) {
@@ -91,11 +92,11 @@ const purchaseBond = async (req, res) => {
 const getUserPurchases = async (req, res) => {
     try {
         // Fetch user and bond data
-        const users = await readFile("./data/users.json"); // Awaiting asynchronous readFile
+        const users = readAccounts(); // Awaiting asynchronous readFile
         const bonds = await getBonds(); // Ensure this is async if necessary
 
         // Find user by ID
-        const user = users.find((u) => u.id === req.user.id);
+        const user = users.find((u) => u.id === req.user.id && u.email === req.user.email);
         if (!user) {
             return res.status(404).json({ message: "User not found." });
         }

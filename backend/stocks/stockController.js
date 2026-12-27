@@ -1,9 +1,26 @@
 const yahooFinance = require("yahoo-finance2").default;
-const sharedState = require("./sharedState");
 const IndianStock = require("./models/IndianStock");
 const USStock = require("./models/USStock");
 
-let mail = sharedState.mail;
+
+function stockFields(input, isNew) {
+    if (!input || typeof input !== "object") return null;
+    const out = {};
+    for (const key of ["name", "symbol", "sector"]) {
+        if (Object.prototype.hasOwnProperty.call(input, key)) {
+            if (typeof input[key] !== "string" || !input[key].trim() || input[key].length > 120) return null;
+            out[key] = input[key].trim();
+        }
+    }
+    for (const key of ["units", "avgbuyprice"]) {
+        if (Object.prototype.hasOwnProperty.call(input, key)) {
+            if (typeof input[key] !== "number" || !Number.isFinite(input[key]) || input[key] <= 0) return null;
+            out[key] = input[key];
+        }
+    }
+    if (isNew && (!out.name || !out.symbol || !out.units || !out.avgbuyprice)) return null;
+    return out;
+}
 
 // Utility function to calculate priorities and assign IDs
 const calculatePriorities = (stocks) => {
@@ -28,23 +45,12 @@ const fetchLivePrice = async (symbol) => {
     }
 };
 
-// Set email in session
-const setEmailInSession = (req, res) => {
-    const { email } = req.body;
-    if (!email) {
-        return res.status(400).json({ message: "Email is required" });
-    }
-    mail = email;
-    sharedState.mail = email;
-    console.log("Session email set to:", mail);
-    res.status(200).json({ message: "Email received successfully" });
-};
-
 // Get Indian stocks
 const getIndianStocks = async (req, res) => {
+    const mail = req.user && req.user.email;
     try {
         if (!mail) {
-            return res.status(400).json({ message: "Email is required" });
+            return res.status(401).json({ message: "Authentication required" });
         }
         const user = await IndianStock.findOne({ email: mail });
         if (!user) {
@@ -59,9 +65,10 @@ const getIndianStocks = async (req, res) => {
 
 // Get US stocks
 const getUSStocks = async (req, res) => {
+    const mail = req.user && req.user.email;
     try {
         if (!mail) {
-            return res.status(400).json({ message: "Email is required" });
+            return res.status(401).json({ message: "Authentication required" });
         }
         const user = await USStock.findOne({ email: mail });
         if (!user) {
@@ -75,14 +82,17 @@ const getUSStocks = async (req, res) => {
 };
 
 const addIndianStock = async (req, res) => {
+    const mail = req.user && req.user.email;
     try {
         if (!mail) {
-            return res.status(400).json({ message: "Email is required" });
+            return res.status(401).json({ message: "Authentication required" });
         }
 
-        const newStock = req.body;
+        const newStock = stockFields(req.body, true);
+        if (!newStock) return res.status(400).json({ message: 'Invalid stock fields' });
         const livePrice = await fetchLivePrice(newStock.symbol);
 
+        if (livePrice == null) return res.status(503).json({ message: 'Price unavailable' });
         if (livePrice) {
             newStock.liveprice = livePrice;
             newStock.currentvalue = livePrice * newStock.units;
@@ -130,14 +140,17 @@ const addIndianStock = async (req, res) => {
 
 
 const addUSStock = async (req, res) => {
+    const mail = req.user && req.user.email;
     try {
         if (!mail) {
-            return res.status(400).json({ message: "Email is required" });
+            return res.status(401).json({ message: "Authentication required" });
         }
 
-        const newStock = req.body;
+        const newStock = stockFields(req.body, true);
+        if (!newStock) return res.status(400).json({ message: 'Invalid stock fields' });
         const livePrice = await fetchLivePrice(newStock.symbol);
 
+        if (livePrice == null) return res.status(503).json({ message: 'Price unavailable' });
         if (livePrice) {
             newStock.liveprice = livePrice;
             newStock.currentvalue = livePrice * newStock.units;
@@ -186,12 +199,14 @@ const addUSStock = async (req, res) => {
 
 
 const modifyIndianStock = async (req, res) => {
+    const mail = req.user && req.user.email;
     try {
         const { id } = req.params;
-        const updatedData = req.body;
+        const updatedData = stockFields(req.body, false);
+        if (!updatedData) return res.status(400).json({ message: 'Invalid stock fields' });
 
         if (!mail) {
-            return res.status(400).json({ message: "Email is required" });
+            return res.status(401).json({ message: "Authentication required" });
         }
 
         const user = await IndianStock.findOne({ email: mail });
@@ -243,12 +258,14 @@ const modifyIndianStock = async (req, res) => {
 
 
 const modifyUSStock = async (req, res) => {
+    const mail = req.user && req.user.email;
     try {
         const { id } = req.params;
-        const updatedData = req.body;
+        const updatedData = stockFields(req.body, false);
+        if (!updatedData) return res.status(400).json({ message: 'Invalid stock fields' });
 
         if (!mail) {
-            return res.status(400).json({ message: "Email is required" });
+            return res.status(401).json({ message: "Authentication required" });
         }
 
         const user = await USStock.findOne({ email: mail });
@@ -300,11 +317,12 @@ const modifyUSStock = async (req, res) => {
 
 // Delete Indian stock
 const deleteIndianStock = async (req, res) => {
+    const mail = req.user && req.user.email;
   try {
       const { id } = req.params;
 
       if (!mail) {
-          return res.status(400).json({ message: "Email is required" });
+          return res.status(401).json({ message: "Authentication required" });
       }
 
       // Find the user
@@ -330,11 +348,12 @@ const deleteIndianStock = async (req, res) => {
 };
 
 const deleteUSStock = async (req, res) => {
+    const mail = req.user && req.user.email;
   try {
       const { id } = req.params;
 
       if (!mail) {
-          return res.status(400).json({ message: "Email is required" });
+          return res.status(401).json({ message: "Authentication required" });
       }
 
       // Find the user
@@ -399,7 +418,6 @@ const scheduleLivePriceUpdates = () => {
 
 // Export functions
 module.exports = {
-    setEmailInSession,
     getIndianStocks,
     getUSStocks,
     addIndianStock,

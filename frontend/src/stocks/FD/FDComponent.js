@@ -1,11 +1,10 @@
 import { apiUrl } from '../../api/config';
+import { apiFetch } from '../../api/auth';
 import React, { useState, useEffect } from 'react';
 import ChatBot from 'react-simple-chatbot';
 import { ThemeProvider } from 'styled-components';
 import './FDComponent.css';
 import { FaCommentAlt } from 'react-icons/fa'; // Chatbot icon
-import qrImage from './qr.png';
-import healthInsuranceCard from './health-insurance-card.png'; // Corrected import for health insurance card image
 
 const FDComponent = () => {
   const [expanded, setExpanded] = useState(false);
@@ -14,9 +13,6 @@ const FDComponent = () => {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [showChat, setShowChat] = useState(false);
-  const [showQRCode, setShowQRCode] = useState(false); // Show QR code state
-  const [showPaymentButton, setShowPaymentButton] = useState(false); // Show payment button state
-  const [showHealthCard, setShowHealthCard] = useState(false); // Show Health Insurance Card state
 
   // Fetch FD data
   useEffect(() => {
@@ -45,14 +41,18 @@ const FDComponent = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    fetch(apiUrl('/send'), {
+    apiFetch('/send', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ email }),
     })
-      .then((response) => response.json())
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Email delivery unavailable');
+        return data;
+      })
       .then((data) => {
         setMessage(data.message || 'Email sent successfully!');
       })
@@ -67,21 +67,8 @@ const FDComponent = () => {
     return amount * (1 + (interestRate * fd.tenure) / 12);
   };
 
-  const handleBuy = (fd, e) => {
-    e.stopPropagation();
-    alert(`You have purchased the Fixed Deposit: ${fd.name} with an investment of ₹${investment}`);
-    setShowQRCode(true); // Show QR code
-    setShowPaymentButton(true); // Show "Done Payment" button
-  };
-
-  const handleDonePayment = () => {
-    setShowHealthCard(true); // Show health card when payment is done
-  };
-
-  const handleSell = (fd, e) => {
-    e.stopPropagation();
-    alert(`You have sold the Fixed Deposit: ${fd.name}`);
-  };
+  const handleBuy = (e) => { e.stopPropagation(); setMessage('FD transactions are unavailable pending a secure ownership ledger.'); };
+  const handleSell = handleBuy;
 
   const steps = [
     {
@@ -164,10 +151,10 @@ const FDComponent = () => {
               <p>Estimated Return: ₹{calculateReturn(investment, fd).toFixed(2)}</p>
             </div>
             <div className="fd-column">
-              <button className="buy-button" onClick={(e) => handleBuy(fd, e)}>
+              <button className="buy-button" onClick={(e) => handleBuy(e)}>
                 Buy
               </button>
-              <button className="sell-button" onClick={(e) => handleSell(fd, e)}>
+              <button className="sell-button" onClick={(e) => handleSell(e)}>
                 Sell
               </button>
             </div>
@@ -191,49 +178,6 @@ const FDComponent = () => {
       </form>
 
       {message && <p>{message}</p>}
-
-      {/* Show QR code and Done Payment button after Buy button is clicked */}
-      {showQRCode && (
-        <div className="qr-code-container">
-          <h2>Scan this QR code for your purchase details!</h2>
-          <img src={qrImage} alt="QR Code" className="qr-image" />
-          
-          {/* Link to Google Drive */}
-          <a
-            href="https://drive.google.com/file/d/1Ep9paGjBbHDVV8rmBINCIqKDpPwV0y2B/view?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="qr-link"
-          >
-            Click here
-          </a>
-          
-          {showPaymentButton && (
-            <button onClick={handleDonePayment} className="done-payment-button">
-              Done Payment
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Show Health Insurance Card after payment */}
-      {showHealthCard && (
-        <div className="health-card-container">
-          <h2>Congratulations! You're eligible for a Health Insurance Card.</h2>
-          <img
-            src={healthInsuranceCard} // Correct usage of imported image
-            alt="Health Insurance Card"
-            className="health-card-image"
-          />
-          <a
-            href={healthInsuranceCard} // Correct usage of download link
-            className="download-link"
-            download
-          >
-            Download your card
-          </a>
-        </div>
-      )}
 
       <button
         className="chatbot-toggle-button"

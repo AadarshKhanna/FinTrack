@@ -1,6 +1,2 @@
-// sharedState.js
-let state = {
-    mail: null
-};
-
-module.exports = state;
+// Deprecated: portfolio identity must come from the authenticated request.
+module.exports = Object.freeze({});

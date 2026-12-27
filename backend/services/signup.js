@@ -1,7 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
 const cors = require("cors");
-const { promises: fs } = require("fs");
+const { readAccounts, writeAccounts } = require("../utils/privateStore");
 
 // Helper: Validation Functions
 function isValidEmail(email) {
@@ -19,27 +19,10 @@ function isValidPassword(password) {
     return passwordRegex.test(password);
 }
 
-// Helper: File Read and Write
-async function readFile(filePath) {
-    try {
-        const data = await fs.readFile(filePath, 'utf8');
-        return JSON.parse(data);
-    } catch (err) {
-        throw new Error("Error reading user data");
-    }
-}
-
-async function writeFile(filePath, data) {
-    try {
-        await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf8');
-    } catch (err) {
-        throw new Error("Error writing user data");
-    }
-}
-
 // Services: Signup Logic
 async function createUserService(userData) {
-    const { name, email, password } = userData;
+    const { name, password } = userData;
+    const email = typeof userData.email === 'string' ? userData.email.trim().toLowerCase() : '';
 
     // Validate email format
     if (!isValidEmail(email)) {
@@ -58,17 +41,21 @@ async function createUserService(userData) {
 
     // Hash password and save user
     const hashedPassword = await bcrypt.hash(password, 10);
-    const users = await readFile("./data/users.json");
+    const users = readAccounts();
+    if (users.some(user => typeof user.email === "string" && user.email.toLowerCase() === email)) {
+        throw new Error("Email already registered");
+    }
     const newUser = {
-        id: users.length + 1,
+        id: Math.max(0, ...users.map(user => Number(user.id)).filter(Number.isFinite)) + 1,
         name,
         email,
-        password: password,
+        password: hashedPassword,
         role: "customer"
     };
     users.push(newUser);
-    await writeFile("./data/users.json", users);
-    return newUser;
+    writeAccounts(users);
+    const { id, name: userName, email: userEmail, role } = newUser;
+    return { id, name: userName, email: userEmail, role };
 }
 
 // Controller: Signup

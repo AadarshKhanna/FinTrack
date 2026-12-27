@@ -17,11 +17,13 @@ const AdminLogin = () => {
         email,
         password,
       });
-      if (response.data.token) {
+      if (response.data.token && response.data.role === 'admin') {
         // Save the token to localStorage
         localStorage.setItem("adminToken", response.data.token);
         // Redirect to Admin Dashboard
         navigate("/admin-dashboard");
+      } else {
+        setError('Admin role required');
       }
     } catch (err) {
       setError("Invalid email or password");

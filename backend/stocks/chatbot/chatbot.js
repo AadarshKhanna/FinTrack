@@ -1,7 +1,7 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 const cors = require('cors');
-const sharedState = require('../sharedState');
+const { authenticateToken, requireRoles } = require('../../utils/authMiddleware');
 
 // MongoDB Model
 const USStock = require('../models/USStock');
@@ -53,9 +53,10 @@ const getTopPerformers = (portfolio) => {
 };
 
 // Chatbot endpoint
-router.post('/chatbot', async (req, res) => {
-    const email = sharedState.mail;
+router.post('/chatbot', authenticateToken, requireRoles('customer'), async (req, res) => {
+    const email = req.user.email;
     const { message } = req.body;
+    if (typeof message !== 'string') return res.status(400).json({ message: 'Message required' });
     const lowerMessage = message.toLowerCase();
 
     // Load the portfolio for the specific user using email

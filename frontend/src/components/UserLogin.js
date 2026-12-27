@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import "./UserLogin.css";
 import { Button, Form } from 'react-bootstrap';
-import { jwtDecode } from 'jwt-decode'; // Correct named import
 
 
 const UserLogin = () => {
@@ -36,28 +35,12 @@ const UserLogin = () => {
 
       if (response.ok) {
         const result = await response.json();
-        const token = result.token;
-        localStorage.setItem("token", token);
-
-        // Decode the token to get the email
-        const decodedToken = jwtDecode(token);
-        const email = decodedToken.email; // Assuming the email is in the token
-        console.log(email);
-        // Now send the email to your backend
-        const emailResponse = await fetch(apiUrl("/api/recieve-email"), {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email }) // Send email in the body
-        });
-
-        if (emailResponse.ok) {
-          navigate("/register"); // Redirect after email sent to backend
-        } else {
-          setError("Failed to send email to backend");
+        if (result.role !== 'customer' || !result.token) {
+          setError('Use the correct login for your account role.');
+          return;
         }
-
+        localStorage.setItem('token', result.token);
+        navigate('/register');
       } else {
         setError("Invalid email or password");
       }

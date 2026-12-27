@@ -1,4 +1,4 @@
-import { apiUrl } from '../api/config';
+import { apiFetch } from '../api/auth';
 import { useState, useEffect } from 'react';
 
 export function useStockData() {
@@ -8,7 +8,7 @@ export function useStockData() {
   useEffect(() => {
     const fetchIndianStocksTotal = async () => {
       try {
-        const response = await fetch(apiUrl('/api/stocks/indian'));
+        const response = await apiFetch('/api/stocks/indian');
         const data = await response.json();
         const currentTotalValue = data.reduce((sum, stock) => sum + parseFloat(stock.currentvalue), 0);
         const investedValue = data.reduce((sum, stock) => sum + (parseFloat(stock.units) * parseFloat(stock.avgbuyprice)), 0);
@@ -27,7 +27,7 @@ export function useStockData() {
   useEffect(() => {
     const fetchUSStocksTotal = async () => {
       try {
-        const response = await fetch(apiUrl('/api/stocks/us'));
+        const response = await apiFetch('/api/stocks/us');
         const data = await response.json();
         const currentTotalValue = data.reduce((sum, stock) => sum + parseFloat(stock.currentvalue), 0);
         const investedValue = data.reduce((sum, stock) => sum + (parseFloat(stock.units) * parseFloat(stock.avgbuyprice)), 0);

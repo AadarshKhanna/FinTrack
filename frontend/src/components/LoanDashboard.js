@@ -1,6 +1,9 @@
-import { apiUrl } from '../api/config';
+import { apiFetch as authorizedFetch } from '../api/auth';
+
 import React, { useState, useEffect } from 'react';
 import './LoanAdminDashboard.css';
+
+const apiFetch = (path, options) => authorizedFetch(path, options, 'loanAdminToken');
 
 function LoanAdminDashboard() {
   const [loanData, setLoanData] = useState([]);
@@ -15,7 +18,7 @@ function LoanAdminDashboard() {
   useEffect(() => {
     const fetchLoanData = async () => {
       try {
-        const response = await fetch(apiUrl('/api/loans/approve'));
+        const response = await apiFetch('/api/loans/approve');
         if (!response.ok) {
           throw new Error('Failed to fetch loan data');
         }
@@ -29,7 +32,7 @@ function LoanAdminDashboard() {
 
     const fetchApprovedLoans = async () => {
       try {
-        const response = await fetch(apiUrl('/api/loans/approve'));
+        const response = await apiFetch('/api/loans/approve');
         if (!response.ok) {
           throw new Error('Failed to fetch approved loans');
         }
@@ -55,7 +58,7 @@ function LoanAdminDashboard() {
     };
 
     try {
-      const response = await fetch(apiUrl('/api/loans/approve'), {
+      const response = await apiFetch('/api/loans/approve', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -80,12 +83,12 @@ function LoanAdminDashboard() {
   // Handle loan approval
   const handleApproveLoan = async (loanId) => {
     try {
-      const response = await fetch(apiUrl(`/api/loans/approve/${loanId}`), {
+      const response = await apiFetch(`/api/loans/approve/${loanId}`, {
         method: 'PATCH',
       });
 
-      if (response.ok) {
-        throw new Error(' loan is approved ');
+      if (!response.ok) {
+        throw new Error('Loan approval was not completed');
       }
 
       // Move the approved loan to the Approved Loans section

@@ -1,4 +1,3 @@
-import { apiUrl } from '../../api/config';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // To redirect to dashboard
 import Tesseract from 'tesseract.js'; // OCR library
@@ -93,10 +92,10 @@ const LoanApp = () => {
         return emi;
     };
 
-    const handleSubmit = async (event) => {
+    const handleSubmit = (event) => {
         event.preventDefault();
         setIsSubmitted(true); // Set isSubmitted to true
-        setCanTakeLoan(true); // Enable the "Take Loan" button after submission
+        setCanTakeLoan(false); // Estimates do not grant loan approval
 
         let interestRate;
 
@@ -117,33 +116,8 @@ const LoanApp = () => {
             );
             setEligibilityResult(`You are eligible for a loan of ₹${loanAmount}`);
 
-            // Call API to approve loan
-            const loanDetails = {
-                loanType,
-                portfolioOrIncome: inputValue,
-                loanAmount,
-                tenure,
-            };
-
-            try {
-                const response = await fetch(apiUrl('/api/loans/approve'), {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(loanDetails),
-                });
-
-                if (response.ok) {
-                    setApprovalResult('Loan Approved');
-                } else {
-                    const data = await response.json();
-                    setApprovalResult(`Error: ${data.message}`);
-                }
-            } catch (error) {
-                console.error('Error approving loan:', error);
-                setApprovalResult('Status of your loan.');
-            }
+            setApprovalResult('Estimate only. No loan has been approved.');
+            setCanTakeLoan(false);
         } else {
             setEligibilityResult('Loan amount exceeds your eligible limit.');
             setEmiResult('');

@@ -1,4 +1,4 @@
-import { apiUrl } from './api/config';
+import { apiFetch } from './api/auth';
 import React, { useEffect } from "react";
 import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 
@@ -28,7 +28,6 @@ import './global.css';
 import './App.css';
 import Navbar from './components/Navbar';
 import PrivateRoute from './components/PrivateRoute';
-import { jwtDecode } from 'jwt-decode';
 
 // NavbarVisibility component to handle conditional rendering
 function NavbarVisibility({ children }) {
@@ -50,21 +49,12 @@ function App() {
 
       if (token) {
         try {
-          const decodedToken = jwtDecode(token);
-          const email = decodedToken.email; // Assuming email is part of the token
-
-          const response = await fetch(apiUrl("/api/recieve-email"), {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ email }),
-          });
+          const response = await apiFetch('/api/recieve-email', { method: 'POST' });
 
           if (response.ok) {
-            console.log("Token validated and email sent to backend.");
+            console.log("Token validated.");
           } else {
-            console.error("Failed to validate token or send email.");
+            console.error("Failed to validate token.");
             localStorage.removeItem("token");
           }
         } catch (error) {

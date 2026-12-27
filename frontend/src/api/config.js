@@ -20,7 +20,10 @@ export function resolveApiBaseUrl(value, mode) {
 }
 
 export function getApiBaseUrl() {
-  return resolveApiBaseUrl(process.env.REACT_APP_API_URL, process.env.NODE_ENV);
+  // This security-review branch must not inherit any production backend URL.
+  const url = process.env.NODE_ENV === 'development' ? process.env.REACT_APP_API_URL : process.env.REACT_APP_SECURITY_PREVIEW_API_URL;
+  if (!url && process.env.NODE_ENV !== 'development') throw new Error('Security preview is intentionally disconnected. Set REACT_APP_SECURITY_PREVIEW_API_URL only to a synthetic test backend.');
+  return resolveApiBaseUrl(url, process.env.NODE_ENV);
 }
 
 export function apiUrl(path) {

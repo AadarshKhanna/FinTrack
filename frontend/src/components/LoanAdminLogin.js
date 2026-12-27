@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/config';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -9,18 +10,22 @@ function LoanAdminLogin() {
   
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    
-    // Sample credentials for loan admin (this should be replaced with real authentication logic)
-    const validUsername = 'loanadmin@gmail.com';
-    const validPassword = 'loanadmin@123456';
-
-    if (username === validUsername && password === validPassword) {
-      // Redirect to Loan Admin Dashboard if credentials are correct
+    try {
+      const response = await fetch(apiUrl('/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: username, password }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.token || !['loan_admin', 'admin'].includes(result.role)) {
+        throw new Error('Invalid account or insufficient role');
+      }
+      localStorage.setItem('loanAdminToken', result.token);
       navigate('/loan-admin-dashboard');
-    } else {
-      setErrorMessage('Invalid username or password');
+    } catch {
+      setErrorMessage('Invalid username, password, or role');
     }
   };
 
