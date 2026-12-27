@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/config';
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "../styles/UserDashboard.css";
@@ -17,7 +18,7 @@ const UserDashboard = () => {
     const fetchBonds = async () => {
       setLoading(true);
       try {
-        const response = await axios.get("http://localhost:3001/api/bonds");
+        const response = await axios.get(apiUrl("/api/bonds"));
         const bondsWithMaturity = response.data.map((bond) => {
           const maturityDuration = calculateMaturityDuration(bond.maturityDate);
           return { ...bond, maturityDuration };
@@ -71,7 +72,7 @@ const UserDashboard = () => {
 
     try {
       await axios.post(
-        "http://localhost:3001/api/purchases",
+        apiUrl("/api/purchases"),
         {
           bondName: selectedBond.name,
           quantity: quantityInt,
@@ -103,7 +104,7 @@ const UserDashboard = () => {
   const fetchPurchases = async () => {
     setLoading(true);
     try {
-      const response = await axios.get("http://localhost:3001/api/purchases", {
+      const response = await axios.get(apiUrl("/api/purchases"), {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },

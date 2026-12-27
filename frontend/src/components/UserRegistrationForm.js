@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/config';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/userRegistrationForm.css';
@@ -50,7 +51,7 @@ const UserRegistrationForm = () => {
     const token = localStorage.getItem('token'); // Retrieve the JWT token from local storage
 
     try {
-      const response = await fetch('http://localhost:3001/api/user/submitProfile', {
+      const response = await fetch(apiUrl('/api/user/submitProfile'), {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

@@ -1,3 +1,4 @@
+import { apiUrl } from '../../api/config';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // To redirect to dashboard
 import Tesseract from 'tesseract.js'; // OCR library
@@ -125,7 +126,7 @@ const LoanApp = () => {
             };
 
             try {
-                const response = await fetch('http://localhost:5000/api/loans/approve', {
+                const response = await fetch(apiUrl('/api/loans/approve'), {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

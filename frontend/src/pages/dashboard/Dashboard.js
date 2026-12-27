@@ -1,3 +1,4 @@
+import { apiUrl } from '../../api/config';
 import React, { useEffect, useState } from 'react';
 import '../styles/dashboard.css';
 import UserInfo from './UserInfo';
@@ -8,7 +9,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchUsernames = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/usernames');
+        const response = await fetch(apiUrl('/api/usernames'));
         const data = await response.json();
         setUsernames(data);
       } catch (error) {

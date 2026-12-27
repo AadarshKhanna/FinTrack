@@ -1,3 +1,4 @@
+import { apiUrl } from './api/config';
 import React, { useEffect } from "react";
 import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 
@@ -52,7 +53,7 @@ function App() {
           const decodedToken = jwtDecode(token);
           const email = decodedToken.email; // Assuming email is part of the token
 
-          const response = await fetch("http://localhost:3001/api/recieve-email", {
+          const response = await fetch(apiUrl("/api/recieve-email"), {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

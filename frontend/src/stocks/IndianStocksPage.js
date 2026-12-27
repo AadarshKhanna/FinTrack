@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/config';
 import React, { useState, useEffect } from "react";
 import Select from "react-select";
 import IndianStocksDashboard from "./IndianStocksDashboard";
@@ -60,7 +61,7 @@ function IndianStocksPage({ setUSStocksTotal }) {
   const fetchStocks = async () => {
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:3001/api/stocks/indian");
+      const response = await fetch(apiUrl("/api/stocks/indian"));
       const data = await response.json();
 
       const formattedStocks = data.map((stock) => ({
@@ -112,7 +113,7 @@ function IndianStocksPage({ setUSStocksTotal }) {
 
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:3001/api/stocks/indian", {
+      const response = await fetch(apiUrl("/api/stocks/indian"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(stockToAdd),
@@ -152,7 +153,7 @@ function IndianStocksPage({ setUSStocksTotal }) {
     setLoading(true);
     try {
       const response = await fetch(
-        `http://localhost:3001/api/stocks/indian/${stockToModify.id}`,
+        apiUrl(`/api/stocks/indian/${stockToModify.id}`),
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -181,7 +182,7 @@ function IndianStocksPage({ setUSStocksTotal }) {
     }
     setLoading(true);
     try {
-      const response = await fetch(`http://localhost:3001/api/stocks/indian/${id}`, {
+      const response = await fetch(apiUrl(`/api/stocks/indian/${id}`), {
         method: "DELETE",
       });
       if (response.ok) {

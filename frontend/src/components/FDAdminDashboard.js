@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/config';
 import React, { useState, useEffect } from 'react';
 import "../styles/FDAdminLogin.css";
 
@@ -15,7 +16,7 @@ function FDAdminDashboard() {
   useEffect(() => {
     const fetchFDData = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/fds');
+        const response = await fetch(apiUrl('/api/fds'));
         if (!response.ok) {
           throw new Error('Failed to fetch data');
         }
@@ -55,7 +56,7 @@ function FDAdminDashboard() {
 
     try {
       if (editFd) {
-        const response = await fetch(`http://localhost:3001/api/fds/${editFd.id}`, {
+        const response = await fetch(apiUrl(`/api/fds/${editFd.id}`), {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(editFd),
@@ -72,7 +73,7 @@ function FDAdminDashboard() {
         setMessage('Fixed Deposit updated successfully!');
         setEditFd(null);
       } else {
-        const response = await fetch('http://localhost:3001/api/fds', {
+        const response = await fetch(apiUrl('/api/fds'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newFd),
@@ -94,7 +95,7 @@ function FDAdminDashboard() {
 
   const handleDelete = async (id) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/fds/${id}`, {
+      const response = await fetch(apiUrl(`/api/fds/${id}`), {
         method: 'DELETE',
       });
 

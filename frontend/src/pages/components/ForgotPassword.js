@@ -1,3 +1,4 @@
+import { apiUrl } from '../../api/config';
 import React, { useState } from 'react';
 // import { handleError, handleSuccess } from ""
 import { useNavigate } from 'react-router-dom';
@@ -11,7 +12,7 @@ const ForgotPassword = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:3001/api/forgot-password', {
+      const response = await fetch(apiUrl('/api/forgot-password'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),

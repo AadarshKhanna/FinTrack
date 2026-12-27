@@ -2,6 +2,18 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## API configuration
+
+Create `.env.local` in the frontend directory for local development:
+
+```env
+REACT_APP_API_URL=http://localhost:3001
+```
+
+The frontend falls back to localhost only in development. For a deployed build, set `REACT_APP_API_URL` to the HTTPS backend origin in the appropriate Vercel environment and rebuild (Create React App embeds values at build time). Never put credentials in any `REACT_APP_*` variable.
+
+Use a separate, isolated preview backend with synthetic data. Do not point preview deployments at the production finance API. Do not deploy a public backend until the existing shared email/session logic, route-level authorization, role checks, and legacy data handling have been repaired and tested.
+
 ## Available Scripts
 
 In the project directory, you can run:

@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/config';
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -19,7 +20,7 @@ function Login({ role }) {
 
     const handleLogin = async () => {
         try {
-            const response = await axios.post("http://localhost:3001/auth/login", {
+            const response = await axios.post(apiUrl("/auth/login"), {
                 email,
                 password,
             });

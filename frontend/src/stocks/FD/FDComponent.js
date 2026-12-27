@@ -1,3 +1,4 @@
+import { apiUrl } from '../../api/config';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ChatBot from 'react-simple-chatbot';
@@ -25,7 +26,7 @@ const FDComponent = () => {
   useEffect(() => {
     const fetchFdData = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/fds');
+        const response = await fetch(apiUrl('/api/fds'));
         if (!response.ok) {
           const errorText = await response.text();
           throw new Error(`Network response was not ok: ${errorText}`);
@@ -48,7 +49,7 @@ const FDComponent = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    fetch('http://localhost:3001/send', {
+    fetch(apiUrl('/send'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

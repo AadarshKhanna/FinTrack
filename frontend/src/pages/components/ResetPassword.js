@@ -1,3 +1,4 @@
+import { apiUrl } from '../../api/config';
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 // import { handleError, handleSuccess } from './utils';
@@ -24,7 +25,7 @@ const ResetPassword = () => {
      
     }
     try {
-      const response = await fetch('http://localhost:3001/api/reset-password', {
+      const response = await fetch(apiUrl('/api/reset-password'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email , password }), // Send email to the server along with passwords

@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/config';
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -41,7 +42,7 @@ const AdminDashboard = () => {
   const fetchBonds = async () => {
     setLoading(true);
     try {
-      const response = await axios.get("http://localhost:3001/api/bonds", {
+      const response = await axios.get(apiUrl("/api/bonds"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       setBonds(response.data);
@@ -57,7 +58,7 @@ const AdminDashboard = () => {
     setLoading(true);
     try {
       const response = await axios.get(
-        "http://localhost:3001/api/admin/investments",
+        apiUrl("/api/admin/investments"),
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -92,7 +93,7 @@ const AdminDashboard = () => {
     }
   
     try {
-      await axios.post("http://localhost:3001/api/bonds", bondDetails, {
+      await axios.post(apiUrl("/api/bonds"), bondDetails, {
         headers: { Authorization: `Bearer ${token}` },
       });
       alert("Bond added successfully!");
@@ -129,7 +130,7 @@ const AdminDashboard = () => {
 
     try {
       await axios.put(
-        `http://localhost:3001/api/bonds/${selectedBondId}`,
+        apiUrl(`/api/bonds/${selectedBondId}`),
         updateBondDetails,
         { headers: { Authorization: `Bearer ${token}` } }
       );

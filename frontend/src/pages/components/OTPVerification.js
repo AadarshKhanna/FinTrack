@@ -1,3 +1,4 @@
+import { apiUrl } from '../../api/config';
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 // import { handleError, handleSuccess } from './utils';
@@ -15,7 +16,7 @@ const OTPVerification = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const response = await fetch('http://localhost:3001/api/verify-otp', {
+      const response = await fetch(apiUrl('/api/verify-otp'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, otp }),

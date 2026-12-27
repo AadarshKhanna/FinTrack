@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/config';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import "./Signup.css";
@@ -25,7 +26,7 @@ const Signup = () => {
     e.preventDefault();
     try {
       console.log("Submitting form with data:", formData); // Log form data before submission
-      const response = await fetch("http://localhost:3001/user/register", {
+      const response = await fetch(apiUrl("/user/register"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

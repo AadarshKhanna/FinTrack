@@ -1,3 +1,4 @@
+import { apiUrl } from '../api/config';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import "./UserLogin.css";
@@ -25,7 +26,7 @@ const UserLogin = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch("http://localhost:3001/auth/login", {
+      const response = await fetch(apiUrl("/auth/login"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -43,7 +44,7 @@ const UserLogin = () => {
         const email = decodedToken.email; // Assuming the email is in the token
         console.log(email);
         // Now send the email to your backend
-        const emailResponse = await fetch("http://localhost:3001/api/recieve-email", {
+        const emailResponse = await fetch(apiUrl("/api/recieve-email"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

@@ -1,3 +1,4 @@
+import { apiUrl } from '../../api/config';
 import React, { useState } from "react";
 import { useLocation } from "react-router-dom"; // Import useLocation to get the current route
 import axios from "axios";
@@ -21,8 +22,8 @@ const Chatbot = () => {
     // Determine the API endpoint based on the current route
     const apiEndpoint =
       location.pathname === "/indian-stocks"
-        ? "http://localhost:3001/api/chatboti"
-        : "http://localhost:3001/api/chatbot";
+        ? apiUrl("/api/chatboti")
+        : apiUrl("/api/chatbot");
 
     try {
       const response = await axios.post(apiEndpoint, { message });
