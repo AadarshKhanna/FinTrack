@@ -8,13 +8,10 @@ import fdsImage from '../assets/fd.jpg';
 import loansImage from '../assets/loans.jpg';
 import FinTrackImage from '../assets/FinTrackApp.png';
 
+const images = [staticImage, FinTrackImage];
+
 const AboutPage = () => {
   const [currentImage, setCurrentImage] = useState(staticImage);
-
-  const images = [
-    staticImage,
-    FinTrackImage
-  ];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,7 +34,7 @@ const AboutPage = () => {
     return () => {
       scrollableDiv.removeEventListener('scroll', handleScroll);
     };
-  }, [images]);
+  }, []);
 
   useEffect(() => {
     const sections = document.querySelectorAll('.feature-section');

@@ -1,11 +1,32 @@
 import { apiUrl } from '../api/config';
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Select from "react-select";
 import IndianStocksDashboard from "./IndianStocksDashboard";
 import StockDisplay from "./StockDisplay";
 import Chatbot from "./components/Chatbot";
 import "./EditButton.css";
 import usCompanies from "./data/indianCompanies";
+
+const calculateDashboardData = (formattedStocks) => {
+  const currentTotalValue = formattedStocks.reduce(
+    (sum, stock) => sum + stock.currentvalue,
+    0
+  );
+  const investedValue = formattedStocks.reduce(
+    (sum, stock) => sum + stock.units * stock.avgbuyprice,
+    0
+  );
+  const returnValue = currentTotalValue - investedValue;
+  const returnPercentage = (returnValue / investedValue) * 100;
+
+  return {
+    totalInvestment: parseFloat(currentTotalValue.toFixed(2)),
+    dayChange: 0,
+    invested: parseFloat(investedValue.toFixed(2)),
+    return: parseFloat(returnValue.toFixed(2)),
+    returnPercentage: parseFloat(returnPercentage.toFixed(2)),
+  };
+};
 
 function IndianStocksPage({ setUSStocksTotal }) {
   const [stocks, setStocks] = useState([]);
@@ -29,36 +50,7 @@ function IndianStocksPage({ setUSStocksTotal }) {
   });
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const hasFetchedStocks = localStorage.getItem("showStocks");
-    if (hasFetchedStocks) {
-      setShowStocks(true);
-      fetchStocks();
-    }
-  }, []);
-
-  const calculateDashboardData = (formattedStocks) => {
-    const currentTotalValue = formattedStocks.reduce(
-      (sum, stock) => sum + stock.currentvalue,
-      0
-    );
-    const investedValue = formattedStocks.reduce(
-      (sum, stock) => sum + stock.units * stock.avgbuyprice,
-      0
-    );
-    const returnValue = currentTotalValue - investedValue;
-    const returnPercentage = (returnValue / investedValue) * 100;
-
-    return {
-      totalInvestment: parseFloat(currentTotalValue.toFixed(2)),
-      dayChange: 0,
-      invested: parseFloat(investedValue.toFixed(2)),
-      return: parseFloat(returnValue.toFixed(2)),
-      returnPercentage: parseFloat(returnPercentage.toFixed(2)),
-    };
-  };
-
-  const fetchStocks = async () => {
+  const fetchStocks = useCallback(async () => {
     setLoading(true);
     try {
       const response = await fetch(apiUrl("/api/stocks/indian"));
@@ -85,7 +77,15 @@ function IndianStocksPage({ setUSStocksTotal }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [setUSStocksTotal]);
+
+  useEffect(() => {
+    const hasFetchedStocks = localStorage.getItem("showStocks");
+    if (hasFetchedStocks) {
+      setShowStocks(true);
+      fetchStocks();
+    }
+  }, [fetchStocks]);
 
   const handleFetchStocks = () => {
     setShowStocks(true); // Show stocks when button is clicked

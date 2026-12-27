@@ -1,11 +1,9 @@
 import { apiUrl } from '../../api/config';
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import ChatBot from 'react-simple-chatbot';
 import { ThemeProvider } from 'styled-components';
 import './FDComponent.css';
 import { FaCommentAlt } from 'react-icons/fa'; // Chatbot icon
-import { FaTimes } from 'react-icons/fa'; // Close button
 import qrImage from './qr.png';
 import healthInsuranceCard from './health-insurance-card.png'; // Corrected import for health insurance card image
 
@@ -19,8 +17,6 @@ const FDComponent = () => {
   const [showQRCode, setShowQRCode] = useState(false); // Show QR code state
   const [showPaymentButton, setShowPaymentButton] = useState(false); // Show payment button state
   const [showHealthCard, setShowHealthCard] = useState(false); // Show Health Insurance Card state
-
-  const navigate = useNavigate();
 
   // Fetch FD data
   useEffect(() => {

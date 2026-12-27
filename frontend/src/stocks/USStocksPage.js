@@ -1,11 +1,32 @@
 import { apiUrl } from '../api/config';
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Select from "react-select";
 import USStocksDashboard from "./USStocksDashboard";
 import StockDisplay from "./StockDisplay";
 import Chatbot from "./components/Chatbot";
 import "./EditButton.css";
 import usCompanies from "./data/usCompanies";
+
+const calculateDashboardData = (formattedStocks) => {
+  const currentTotalValue = formattedStocks.reduce(
+    (sum, stock) => sum + stock.currentvalue,
+    0
+  );
+  const investedValue = formattedStocks.reduce(
+    (sum, stock) => sum + stock.units * stock.avgbuyprice,
+    0
+  );
+  const returnValue = currentTotalValue - investedValue;
+  const returnPercentage = (returnValue / investedValue) * 100;
+
+  return {
+    totalInvestment: parseFloat(currentTotalValue.toFixed(2)),
+    dayChange: 0,
+    invested: parseFloat(investedValue.toFixed(2)),
+    return: parseFloat(returnValue.toFixed(2)),
+    returnPercentage: parseFloat(returnPercentage.toFixed(2)),
+  };
+};
 
 function USStocksPage({ setUSStocksTotal }) {
   const [stocks, setStocks] = useState([]);
@@ -29,36 +50,7 @@ function USStocksPage({ setUSStocksTotal }) {
   });
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const hasFetchedStocks = localStorage.getItem("showUSStocks");
-    if (hasFetchedStocks) {
-      setShowStocks(true);
-      fetchStocks();
-    }
-  }, []);
-
-  const calculateDashboardData = (formattedStocks) => {
-    const currentTotalValue = formattedStocks.reduce(
-      (sum, stock) => sum + stock.currentvalue,
-      0
-    );
-    const investedValue = formattedStocks.reduce(
-      (sum, stock) => sum + stock.units * stock.avgbuyprice,
-      0
-    );
-    const returnValue = currentTotalValue - investedValue;
-    const returnPercentage = (returnValue / investedValue) * 100;
-
-    return {
-      totalInvestment: parseFloat(currentTotalValue.toFixed(2)),
-      dayChange: 0,
-      invested: parseFloat(investedValue.toFixed(2)),
-      return: parseFloat(returnValue.toFixed(2)),
-      returnPercentage: parseFloat(returnPercentage.toFixed(2)),
-    };
-  };
-
-  const fetchStocks = async () => {
+  const fetchStocks = useCallback(async () => {
     setLoading(true);
     try {
       const response = await fetch(apiUrl("/api/stocks/us"));
@@ -85,7 +77,15 @@ function USStocksPage({ setUSStocksTotal }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [setUSStocksTotal]);
+
+  useEffect(() => {
+    const hasFetchedStocks = localStorage.getItem("showUSStocks");
+    if (hasFetchedStocks) {
+      setShowStocks(true);
+      fetchStocks();
+    }
+  }, [fetchStocks]);
 
   const handleFetchStocks = () => {
     setShowStocks(true);

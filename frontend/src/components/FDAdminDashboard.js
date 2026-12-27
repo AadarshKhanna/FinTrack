@@ -11,7 +11,7 @@ function FDAdminDashboard() {
   const [message, setMessage] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(5);
+  const itemsPerPage = 5;
 
   useEffect(() => {
     const fetchFDData = async () => {
@@ -232,6 +232,7 @@ function FDAdminDashboard() {
     <div className="fd-admin-dashboard">
       <h1 className="dashboard-title">Fixed Deposit Admin Dashboard</h1>
 
+      {error && <div role="alert" className="feedback-message">{error}</div>}
       {message && <div className="feedback-message">{message}</div>}
 
       <div className="search-bar">

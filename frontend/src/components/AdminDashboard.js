@@ -1,5 +1,5 @@
 import { apiUrl } from '../api/config';
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../styles/AdminDashboard.css";
@@ -30,16 +30,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const token = localStorage.getItem("adminToken");
 
-  useEffect(() => {
-    if (!token) {
-      navigate("/bond-admin-login");
-    } else {
-      fetchBonds();
-      fetchUserInvestments();
-    }
-  }, [token]);
-
-  const fetchBonds = async () => {
+  const fetchBonds = useCallback(async () => {
     setLoading(true);
     try {
       const response = await axios.get(apiUrl("/api/bonds"), {
@@ -52,9 +43,9 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
-  const fetchUserInvestments = async () => {
+  const fetchUserInvestments = useCallback(async () => {
     setLoading(true);
     try {
       const response = await axios.get(
@@ -70,7 +61,16 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) {
+      navigate("/bond-admin-login");
+    } else {
+      fetchBonds();
+      fetchUserInvestments();
+    }
+  }, [token, navigate, fetchBonds, fetchUserInvestments]);
 
   const handleAddBond = async (e) => {
     e.preventDefault();
